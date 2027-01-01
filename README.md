@@ -74,6 +74,30 @@ gscodec decode speech.gsc speech_decoded.wav
 
 Pass `device="cuda"` to `from_pretrained` to run on a GPU. The command line uses one when available.
 
+### Changing the bitrate
+
+The bitrate is set by the number of Gaussians per 3-second segment and the bits per parameter. The
+same model covers all settings:
+
+```python
+code = codec.encode(wav, sample_rate=sr, n_gaussians=80, n_bits=5)
+print(f"{code.kbps:.2f} kbps")  # 4.67 kbps
+```
+
+```bash
+gscodec encode speech.wav speech.gsc --n_gaussians 80 --n_bits 5
+```
+
+| `n_gaussians` | `n_bits` | Bitrate |
+|---|---|---|
+| 130 | 5 | 7.58 kbps |
+| 103 | 5 | 6.01 kbps (default) |
+| 80 | 5 | 4.67 kbps |
+| 60 | 5 | 3.50 kbps |
+
+`n_gaussians` can be any value from 40 to 160, and `n_bits` from 3 to 6. Decoding needs no extra
+arguments, since the settings are stored in the code.
+
 ### Options
 
 `encode` and the command line accept:
