@@ -9,7 +9,7 @@ The output directory holds ``config.json``, ``model.safetensors`` and, optionall
 
 Example:
     python scripts/export_checkpoint.py outputs/xps/<sig>/checkpoint.th pretrained/gs-codec-24khz \
-        --codebook predictor/free/ng102/b5=codebooks/ng102_b5.json
+        --codebook predictor/free/ng103/b5=codebooks/ng103_b5.json
 """
 
 import argparse
@@ -80,7 +80,7 @@ def make_config(cfg: omegaconf.DictConfig, weights: dict) -> dict:
         "iterative": dict(ITERATIVE_EVAL),
         "defaults": {
             "mode": "predictor" if has_predictor else "iterative",
-            "n_gaussians": 102,
+            "n_gaussians": 103,
             "n_bits": 5,
             "freeze_positions": False,
             "position_bits": 10,

@@ -71,6 +71,12 @@ def test_save_load(codec, tmp_path):
     assert torch.equal(a.weights, b.weights) and torch.equal(a.positions, b.positions)
 
 
+def test_nearest_codebook(codec):
+    code = codec.encode(torch.randn(1, 24000) * 0.1, n_gaussians=30)
+    assert code.n_gaussians == 30
+    assert codec.decode(GSCode.from_bytes(code.to_bytes())).shape == (1, 24000)
+
+
 def test_missing_codebook(codec):
     with pytest.raises(KeyError):
         codec.encode(torch.zeros(1, 24000), n_bits=7)

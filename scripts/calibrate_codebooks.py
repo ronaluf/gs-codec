@@ -9,7 +9,7 @@ Codebooks are stored in ``<model_dir>/codebooks.json`` under keys
 
 Example:
     python scripts/calibrate_codebooks.py pretrained/gs-codec-24khz --files dev_clean.txt \
-        --mode predictor --n_gaussians 102 --n_bits 4 5 6
+        --mode predictor --n_gaussians 103 --n_bits 4 5 6
 """
 
 import argparse
@@ -62,7 +62,7 @@ def main():
     parser.add_argument("model", help="Pretrained model directory.")
     parser.add_argument("--files", required=True, help="Audio directory or text file with one path per line.")
     parser.add_argument("--mode", choices=["predictor", "iterative"], default="predictor")
-    parser.add_argument("--n_gaussians", type=int, nargs="+", default=[102])
+    parser.add_argument("--n_gaussians", type=int, nargs="+", default=[103])
     parser.add_argument("--n_bits", type=int, nargs="+", default=[5])
     parser.add_argument("--freeze_positions", action="store_true", help="Centers on the uniform grid.")
     parser.add_argument("--max_files", type=int, default=200)

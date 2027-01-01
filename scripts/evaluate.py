@@ -9,7 +9,7 @@ Metrics (16 kHz): PESQ-WB, PESQ-NB, STOI, UTMOS (utmos22_strong), corpus WER wit
 and speaker similarity with WavLM-Large + ECAPA-TDNN (requires ``stopes`` and the checkpoint).
 
 Example:
-    python scripts/evaluate.py runs/pred_102_b5 --transcripts LibriSpeech/test-clean
+    python scripts/evaluate.py runs/pred_103_b5 --transcripts LibriSpeech/test-clean
 """
 
 import argparse

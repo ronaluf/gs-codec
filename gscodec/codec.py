@@ -133,7 +133,7 @@ class GSCodec(nn.Module):
     """Neural audio codec with a Gaussian-splatting bottleneck.
 
     Example:
-        >>> codec = GSCodec.from_pretrained("ronaluf/gs-codec-24khz")
+        >>> codec = GSCodec.from_pretrained("alufr/gs-codec-24khz")
         >>> code = codec.encode(wav, sample_rate=sr)
         >>> print(f"{code.kbps:.2f} kbps")
         >>> wav_hat = codec.decode(code)
@@ -275,6 +275,13 @@ class GSCodec(nn.Module):
     def _codebook(self, mode: str, freeze_positions: bool, n_gaussians: int, n_bits: int) -> ptq.Codebook:
         key = ptq.codebook_key(mode, freeze_positions, n_gaussians, n_bits)
         if key not in self.codebooks:
+            # Fall back to the closest calibrated number of Gaussians.
+            prefix, suffix = key.split(f"ng{n_gaussians}")
+            fitted = [int(k[len(prefix) + 2:-len(suffix)]) for k in self.codebooks
+                      if k.startswith(prefix) and k.endswith(suffix)]
+            if fitted:
+                nearest = min(fitted, key=lambda n: (abs(n - n_gaussians), n))
+                return self.codebooks[ptq.codebook_key(mode, freeze_positions, nearest, n_bits)]
             raise KeyError(f"No codebook '{key}'. Available: {sorted(self.codebooks)}. "
                            "Fit one with scripts/calibrate_codebooks.py.")
         return self.codebooks[key]

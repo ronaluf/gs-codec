@@ -7,10 +7,10 @@ import sys
 from gscodec import GSCode, GSCodec
 from gscodec.data.audio import audio_read, audio_write
 
-codec = GSCodec.from_pretrained("ronaluf/gs-codec-24khz")
+codec = GSCodec.from_pretrained("alufr/gs-codec-24khz")
 wav, sr = audio_read(sys.argv[1] if len(sys.argv) > 1 else "input.wav")
 
-code = codec.encode(wav, sample_rate=sr, n_gaussians=102, n_bits=5)  # GS Predictor, ~5.95 kbps
+code = codec.encode(wav, sample_rate=sr)  # 6 kbps
 print(f"{code.n_segments} segments, {code.kbps:.2f} kbps, {len(code.to_bytes())} bytes")
 
 wav_hat = codec.decode(GSCode.from_bytes(code.to_bytes()))

@@ -13,8 +13,8 @@ Output layout::
       summary.json            # operating point and measured bitrate
 
 Example:
-    python scripts/reconstruct.py pretrained/gs-codec-24khz --files test_clean.txt --out_dir runs/pred_102_b5 \
-        --mode predictor --n_gaussians 102 --n_bits 5
+    python scripts/reconstruct.py pretrained/gs-codec-24khz --files test_clean.txt --out_dir runs/pred_103_b5 \
+        --mode predictor --n_gaussians 103 --n_bits 5
 """
 
 import argparse

@@ -1,8 +1,9 @@
 # GS-Codec: A Gaussian-Splatting Bottleneck for Neural Audio Coding
 
-[![Demo](https://img.shields.io/badge/demo-audio%20samples-blue)](https://ronaluf.github.io/gs-codec/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Python](https://img.shields.io/badge/python-3.9%2B-blue)](pyproject.toml)
+[![arXiv](https://img.shields.io/badge/arXiv-2610.04651-b31b1b?logo=arxiv&logoColor=white)](https://arxiv.org/abs/2610.04651)
+[![Demo](https://img.shields.io/badge/GitHub-Demo-e07a3f)](https://ronaluf.github.io/gs-codec/)
+[![HF Model](https://img.shields.io/badge/%F0%9F%A4%97-HF%20Model-d4b106)](https://huggingface.co/alufr/gs-codec-24khz)
+[![License](https://img.shields.io/badge/License-MIT-3178c6)](LICENSE)
 
 **Ron Aluf, Alon Canfi, Eliya Nachmani** · Ben-Gurion University of the Negev · NeurIPS 2026
 
@@ -38,55 +39,63 @@ git clone https://github.com/ronaluf/gs-codec && cd gs-codec
 pip install -e ".[train,eval]"
 ```
 
-## Quickstart
+## Pretrained model
+
+| Model | Sample rate | Bitrate | Parameters | Domain |
+|---|---|---|---|---|
+| [`alufr/gs-codec-24khz`](https://huggingface.co/alufr/gs-codec-24khz) | 24 kHz | 6 kbps | 56.5 M | Speech |
+
+The weights and quantization codebooks are downloaded automatically on first use.
+
+## Usage
 
 ```python
 from gscodec import GSCodec
 from gscodec.data.audio import audio_read, audio_write
 
-codec = GSCodec.from_pretrained("ronaluf/gs-codec-24khz")
+codec = GSCodec.from_pretrained("alufr/gs-codec-24khz")
 wav, sr = audio_read("speech.wav")
 
-code = codec.encode(wav, sample_rate=sr, n_gaussians=102, n_bits=5)  # 5.95 kbps
-open("speech.gsc", "wb").write(code.to_bytes())
-audio_write("speech_decoded", codec.decode(code), codec.sample_rate)
+code = codec.encode(wav, sample_rate=sr)
+wav_hat = codec.decode(code)
+
+audio_write("speech_decoded", wav_hat, codec.sample_rate)
 ```
+
+`code.scales`, `code.weights` and `code.positions` hold the discrete tokens. `code.to_bytes()` packs
+them into a bitstream, and `GSCode.from_bytes` reads it back.
 
 From the command line:
 
 ```bash
-gscodec encode speech.wav speech.gsc --n_gaussians 102 --n_bits 5
+gscodec encode speech.wav speech.gsc
 gscodec decode speech.gsc speech_decoded.wav
-gscodec reconstruct speech.wav speech_decoded.wav --mode iterative
 ```
 
-`encode` accepts:
+Pass `device="cuda"` to `from_pretrained` to run on a GPU. The command line uses one when available.
 
-| Argument | Values | Description |
+### Options
+
+`encode` and the command line accept:
+
+| Argument | Default | Description |
 |---|---|---|
-| `mode` | `predictor` (default), `iterative` | GS Predictor (single pass) or inner Adam fitting (300 steps) |
-| `n_gaussians` | any $`N_G`$ | primitives per 3 s segment |
-| `n_bits` | $`B`$ | bits per scale and amplitude (k-means codebooks) |
-| `freeze_positions` | `False` (default), `True` | centers predicted and sent with 10 bits, or fixed to a uniform grid |
+| `n_gaussians` | `103` | Gaussian primitives per 3-second segment, $`N_G`$ |
+| `n_bits` | `5` | bits per scale and amplitude, $`B`$ (3 to 6) |
+| `mode` | `predictor` | `predictor` (single forward pass) or `iterative` (300 optimization steps) |
+| `freeze_positions` | `False` | place the centers on a uniform grid instead of transmitting them |
 
-## Bitrate
-
-Per 3-second segment with $`C = 32`$ latent channels:
+The bitrate follows from $`N_G`$ and $`B`$. Each segment with $`C = 32`$ latent channels takes
 
 ```math
 \text{bits} = (C + 1)\, N_G\, B + N_G\, B_\mu
 ```
 
-with $`B_\mu = 10`$ for free centers and $`B_\mu = 0`$ for grid centers.
+with $`B_\mu = 10`$ bits per center, or $`B_\mu = 0`$ on the uniform grid. To compute it for any setting:
 
 ```bash
-gscodec bitrate --n_gaussians 102 --n_bits 5                     # 17850 bits / 3 s = 5.950 kbps
-gscodec bitrate --n_gaussians 109 --n_bits 5 --freeze_positions  # 17985 bits / 3 s = 5.995 kbps
+gscodec bitrate --n_gaussians 103 --n_bits 5   # 18025 bits / 3 s = 6.008 kbps
 ```
-
-## Pretrained models
-
-Pretrained checkpoints will be released soon.
 
 ## Training
 
@@ -118,14 +127,14 @@ python scripts/export_checkpoint.py outputs/xps/<sig>/checkpoint.th pretrained/g
 ```bash
 # 1. Codebooks on a held-out set
 python scripts/calibrate_codebooks.py pretrained/gs-codec-24khz --files LibriTTS/dev-clean \
-  --mode predictor --n_gaussians 102 --n_bits 5
+  --mode predictor --n_gaussians 103 --n_bits 5
 
 # 2. Encode to bitstreams, decode from disk
 python scripts/reconstruct.py pretrained/gs-codec-24khz --files LibriSpeech/test-clean \
-  --out_dir runs/pred_102_b5 --n_gaussians 102 --n_bits 5 --min_duration 4 --max_duration 10
+  --out_dir runs/pred_103_b5 --n_gaussians 103 --n_bits 5 --min_duration 4 --max_duration 10
 
 # 3. PESQ, STOI, UTMOS, WER (and SIM with --sim_checkpoint)
-python scripts/evaluate.py runs/pred_102_b5 --transcripts LibriSpeech/test-clean
+python scripts/evaluate.py runs/pred_103_b5 --transcripts LibriSpeech/test-clean
 ```
 
 ## Repository layout

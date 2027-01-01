@@ -3,16 +3,16 @@
 # LICENSE file in the root directory of this source tree.
 """Command-line interface.
 
-    python -m gscodec encode input.wav output.gsc [--n_gaussians 102 --n_bits 5]
+    python -m gscodec encode input.wav output.gsc
     python -m gscodec decode input.gsc output.wav
     python -m gscodec reconstruct input.wav output.wav
-    python -m gscodec bitrate --n_gaussians 102 --n_bits 5
+    python -m gscodec bitrate --n_gaussians 103 --n_bits 5
 """
 
 import argparse
 from pathlib import Path
 
-DEFAULT_MODEL = "ronaluf/gs-codec-24khz"
+DEFAULT_MODEL = "alufr/gs-codec-24khz"
 
 
 def _add_codec_args(p: argparse.ArgumentParser) -> None:
